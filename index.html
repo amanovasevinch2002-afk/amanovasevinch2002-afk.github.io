@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sevinchxon Aman | Second Brain</title>
+<style>
+  :root{
+    --bg:#fdfcfa; --card:#f4f1ec; --text:#1a1a1a; --muted:#7a7468;
+    --accent:#b8860b; --line:#e5e0d8; --shadow:rgba(0,0,0,.06);
+  }
+  html[data-theme="dark"]{
+    --bg:#14140f; --card:#1f1f18; --text:#e8e4dc; --muted:#9b958a;
+    --accent:#d4a82a; --line:#2c2c22; --shadow:rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:Georgia,'Times New Roman',serif;
+    line-height:1.7;transition:background .3s,color .3s;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  header{padding:48px 0 24px;text-align:center;border-bottom:1px solid var(--line)}
+  .logo{font-size:34px;font-style:italic;letter-spacing:.5px}
+  .tagline{color:var(--muted);font-size:16px;margin-top:8px}
+  nav{display:flex;gap:8px;justify-content:center;margin-top:28px;flex-wrap:wrap}
+  .tab{
+    background:none;border:1px solid var(--line);color:var(--text);
+    padding:8px 20px;border-radius:30px;cursor:pointer;font-size:15px;
+    font-family:inherit;transition:all .2s;
+  }
+  .tab:hover{border-color:var(--accent)}
+  .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .theme-btn{
+    position:fixed;bottom:24px;right:24px;width:48px;height:48px;
+    border-radius:50%;border:none;background:var(--card);
+    box-shadow:0 4px 16px var(--shadow);cursor:pointer;font-size:20px;
+    display:flex;align-items:center;justify-content:center;z-index:10;
+  }
+  .search{
+    width:100%;margin:32px 0 8px;padding:12px 18px;border-radius:30px;
+    border:1px solid var(--line);background:var(--card);color:var(--text);
+    font-family:inherit;font-size:15px;
+  }
+  .search:focus{outline:none;border-color:var(--accent)}
+  .section-title{
+    font-size:13px;text-transform:uppercase;letter-spacing:2px;
+    color:var(--muted);margin:36px 0 16px;font-family:Arial,sans-serif;
+  }
+  .card{
+    display:block;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:22px 24px;margin-bottom:16px;
+    text-decoration:none;color:var(--text);transition:transform .15s,box-shadow .2s;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--shadow)}
+  .card h3{font-size:21px;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:15px}
+  .card .date{font-size:13px;color:var(--accent);font-family:Arial,sans-serif;margin-top:10px}
+  footer{text-align:center;padding:48px 0 80px;color:var(--muted);font-size:14px}
+  .empty{text-align:center;color:var(--muted);padding:40px 0}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">Sevinchxon Aman</div>
+      <div class="tagline">Yig'ilgan bilimlar bekor qolib ketmasligi kerak</div>
+      <nav>
+        <button class="tab active" data-cat="omma">Omma uchun</button>
+        <button class="tab" data-cat="shaxsiy">Shaxsiy</button>
+        <button class="tab" data-cat="all">Barchasi</button>
+      </nav>
+    </header>
+
+    <input class="search" id="search" placeholder="Qidirish...">
+    <div id="list"></div>
+
+    <footer>&copy; <span id="year"></span> Sevinchxon Aman &middot; Second brain, but accessible</footer>
+  </div>
+
+  <button class="theme-btn" id="theme">&#127769;</button>
+
+<script>
+const ESSELAR = [
+  {
+    title: "Yozishdagi qiyinchiliklar",
+    desc: "Fikrni qog'ozga tushirish nega qiyin va buni qanday yengish mumkin.",
+    date: "2026-06-01",
+    cat: "omma"
+  },
+  {
+    title: "Shaxsiy moliya",
+    desc: "Pulni boshqarish, jamg'arish va sarflashning oddiy tamoyillari.",
+    date: "2026-05-20",
+    cat: "omma"
+  },
+  {
+    title: "Kunlik mulohazalar",
+    desc: "Faqat o'zim uchun yozgan o'ylarim.",
+    date: "2026-05-10",
+    cat: "shaxsiy"
+  }
+];
+
+let currentCat = "omma";
+const list = document.getElementById('list');
+const search = document.getElementById('search');
+
+function render(){
+  const q = search.value.toLowerCase();
+  const items = ESSELAR
+    .filter(e => currentCat==="all" || e.cat===currentCat)
+    .filter(e => e.title.toLowerCase().includes(q) || e.desc.toLowerCase().includes(q))
+    .sort((a,b)=> b.date.localeCompare(a.date));
+
+  if(items.length===0){ list.innerHTML='<div class="empty">Hozircha esse yo\'q.</div>'; return; }
+
+  list.innerHTML = items.map(e=>
+    '<a class="card" href="#">' +
+      '<h3>'+e.title+'</h3>' +
+      '<p>'+e.desc+'</p>' +
+      '<div class="date">'+e.date+'</div>' +
+    '</a>').join('');
+}
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    currentCat = t.dataset.cat;
+    render();
+  };
+});
+search.oninput = render;
+
+const theme = document.getElementById('theme');
+theme.onclick=()=>{
+  const dark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme', dark?'light':'dark');
+  theme.textContent = dark?'\u{1F319}':'\u2600';
+  localStorage.setItem('theme', dark?'light':'dark');
+};
+if(localStorage.getItem('theme')==='dark'){
+  document.documentElement.setAttribute('data-theme','dark');
+  theme.textContent='\u2600';
+}
+
+document.getElementById('year').textContent = new Date().getFullYear();
+render();
+</script>
+</body>
+</html>
